@@ -1,0 +1,87 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Layout.Master.cs" Inherits="Lab06.Layout" %>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BookStore Online</title>
+    <link href="Content/bootstrap.min.css" rel="stylesheet" />
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <asp:ScriptManager ID="sm" runat="server" />
+
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="Default.aspx">BookStore Online</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="Default.aspx">TRANG CHỦ</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                DANH MỤC SÁCH
+                            </a>
+                            <ul class="dropdown-menu">
+                                <asp:Repeater ID="rptChuDe" runat="server" DataSourceID="DSChuDe">
+                                    <ItemTemplate>
+                                        <li>
+                                            <a class="dropdown-item" href='<%# "SachTheoChuDe.aspx?MaCD=" + Eval("MaCD") %>'>
+                                                <%# Eval("Tenchude") %> (<%# Eval("SoLuong") %>)
+                                            </a>
+                                        </li>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto">
+                        <asp:PlaceHolder ID="phGuest" runat="server">
+                            <li class="nav-item">
+                                <a class="nav-link" href="DangNhap.aspx">Đăng nhập</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="DangKy.aspx">Đăng ký</a>
+                            </li>
+                        </asp:PlaceHolder>
+
+                        <asp:PlaceHolder ID="phUser" runat="server" Visible="false">
+                            <li class="nav-item">
+                                <span class="navbar-text text-light me-2">
+                                    Xin chào, <asp:Label ID="lblUserName" runat="server" />
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <asp:LinkButton ID="btnLogout" runat="server" CssClass="nav-link" CausesValidation="false" OnClick="btnLogout_Click">Đăng xuất</asp:LinkButton>
+                            </li>
+                        </asp:PlaceHolder>
+                        <li class="nav-item">
+                            <a class="nav-link" href="GioHang.aspx">Giỏ hàng (<asp:Label ID="lblCartCount" runat="server" Text="0" />)</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container my-4">
+            <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+            </asp:ContentPlaceHolder>
+        </div>
+
+        <asp:SqlDataSource ID="DSChuDe" runat="server"
+            ConnectionString="<%$ ConnectionStrings:BookStoreDBConnectionString %>"
+            SelectCommand="SELECT cd.MaCD, cd.Tenchude, COUNT(s.MaSach) AS SoLuong FROM ChuDe cd LEFT JOIN Sach s ON s.MaCD = cd.MaCD GROUP BY cd.MaCD, cd.Tenchude ORDER BY cd.Tenchude">
+        </asp:SqlDataSource>
+
+        <script src="Scripts/bootstrap.bundle.min.js"></script>
+    </form>
+</body>
+</html>
